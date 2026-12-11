@@ -345,3 +345,792 @@
     /* ステータスバッジ */
     .running-badge {
       display: none;
+      align-items: center;
+      gap: 6px;
+      color: var(--success);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .task-card.is-running .running-badge {
+      display: inline-flex;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--success);
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.8); opacity: 0.5; }
+    }
+
+    /* 再生・停止ボタン */
+    .btn-start { background-color: var(--success); color: white; }
+    .btn-start:not(:disabled):hover { background-color: var(--success-hover); }
+    
+    .btn-stop { background-color: var(--warning); color: white; }
+    .btn-stop:not(:disabled):hover { background-color: var(--warning-hover); }
+    
+    .btn-start:disabled, .btn-stop:disabled {
+      background-color: var(--btn-secondary);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* 小さいアイコンボタン群 */
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      margin-left: 4px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .btn-icon {
+      background: var(--btn-secondary);
+      color: var(--btn-secondary-text);
+      padding: 8px;
+      font-size: 1rem;
+      border-radius: var(--radius-sm);
+    }
+    .btn-icon:hover { background: var(--btn-secondary-hover); }
+    
+    .btn-icon.danger { color: var(--danger); background: transparent; }
+    .btn-icon.danger:hover { background: var(--danger-bg); }
+
+    /* =========================================
+       下部アクションエリア
+       ========================================= */
+    .bottom-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .bottom-actions button {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    /* =========================================
+       モーダル (時間編集)
+       ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.2s ease;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transform: translateY(20px);
+      transition: transform 0.2s ease;
+    }
+    .modal-overlay.show .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-align: center;
+      color: var(--text-main);
+    }
+    
+    .time-edit-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-input-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .time-input-wrap label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .time-edit-group input {
+      width: 70px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 10px 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-color);
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+    
+    .time-edit-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .time-edit-separator {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+    }
+    .modal-footer button { flex: 1; }
+    
+    .btn-cancel {
+      background: var(--btn-secondary);
+      color: var(--btn-secondary-text);
+    }
+    .btn-cancel:hover {
+      background: var(--btn-secondary-hover);
+    }
+
+    /* =========================================
+       トースト通知
+       ========================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 100px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 200;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    [data-theme="dark"] .toast-container {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    
+    .toast-container.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 600px) {
+      .task-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .timer-section {
+        justify-content: space-between;
+        background: var(--bg-color);
+        padding: 8px;
+        border-radius: var(--radius-md);
+      }
+      .task-actions {
+        border-left: none;
+        padding-left: 0;
+        margin-left: 0;
+        margin-top: 8px;
+        justify-content: flex-end;
+      }
+      .summary-card { 
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px; 
+      }
+      .summary-group.align-right {
+        text-align: left;
+        align-items: flex-start;
+      }
+      .summary-time { font-size: 2.2rem; }
+      .summary-wage { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- ヘッダー -->
+  <header>
+    <h1>⏱️ 作業タイムトラッカー</h1>
+    <button class="theme-toggle" id="themeBtn" aria-label="テーマ切り替え">☀️</button>
+  </header>
+
+  <!-- サマリーエリア（合計時間と給与） -->
+  <div class="summary-card">
+    <div class="summary-group">
+      <div class="summary-label">合計作業時間</div>
+      <div class="summary-time" id="displayTotalTime">00:00:00</div>
+    </div>
+    <div class="summary-group align-right">
+      <div class="summary-label">お見込み給与 (時給1300円)</div>
+      <div class="summary-wage" id="displayTotalWage">¥0</div>
+    </div>
+  </div>
+
+  <!-- ツールバー -->
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="btn-dark" id="btnCopyResult">📋 結果をコピー</button>
+    </div>
+    <label class="toggle-option" title="開始ボタンを押した時、他の動いているタイマーを自動で停止します">
+      <input type="checkbox" id="chkAutoPause" checked>
+      <span>開始時に他を自動停止</span>
+    </label>
+  </div>
+
+  <!-- タスクリスト -->
+  <div class="task-list" id="taskListContainer">
+    <!-- 動的生成 -->
+  </div>
+
+  <!-- 下部アクションエリア -->
+  <div class="bottom-actions">
+    <button class="btn-primary" id="btnAddTask">＋ 作業を追加</button>
+    <button class="btn-danger" id="btnResetAll">🔄 すべてリセット</button>
+  </div>
+</div>
+
+<!-- モーダル (時間編集) -->
+<div class="modal-overlay" id="editTimeModal">
+  <div class="modal-content">
+    <div class="modal-header">作業時間の直接編集</div>
+    <div class="time-edit-group">
+      <div class="time-input-wrap">
+        <label for="inp-hours">時間</label>
+        <input type="number" id="inp-hours" min="0" max="999" placeholder="00">
+      </div>
+      <div class="time-edit-separator">:</div>
+      <div class="time-input-wrap">
+        <label for="inp-minutes">分</label>
+        <input type="number" id="inp-minutes" min="0" max="59" placeholder="00">
+      </div>
+      <div class="time-edit-separator">:</div>
+      <div class="time-input-wrap">
+        <label for="inp-seconds">秒</label>
+        <input type="number" id="inp-seconds" min="0" max="59" placeholder="00">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="btnCancelEdit">キャンセル</button>
+      <button class="btn-primary" id="btnSaveEdit">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- トースト通知 -->
+<div class="toast-container" id="toastNotification">
+  <span>✓</span>
+  <span id="toastMessage">コピーしました！</span>
+</div>
+
+<script>
+  /**
+   * =========================================
+   * アプリケーションロジック
+   * =========================================
+   */
+
+  // 時給設定 (こちらで変更可能です)
+  const HOURLY_WAGE = 1300;
+
+  // 保存キー
+  const STORAGE_KEY = 'v8_timeTrackerTasks';
+  const SETTINGS_KEY = 'v8_timeTrackerSettings';
+
+  function generateId() {
+    return Date.now() + Math.floor(Math.random() * 1000);
+  }
+
+  // 初期データ（6項目）
+  const defaultTasks = [
+    { id: generateId() + 1, name: 'オーブン洗浄', elapsed: 0, isRunning: false, lastStart: null },
+    { id: generateId() + 2, name: '洗浄・片付け業務', elapsed: 0, isRunning: false, lastStart: null },
+    { id: generateId() + 3, name: 'タレ詰め・シール貼り', elapsed: 0, isRunning: false, lastStart: null },
+    { id: generateId() + 4, name: 'はしセット作成', elapsed: 0, isRunning: false, lastStart: null },
+    { id: generateId() + 5, name: '通販同梱物セット作成', elapsed: 0, isRunning: false, lastStart: null },
+    { id: generateId() + 6, name: 'その他', elapsed: 0, isRunning: false, lastStart: null }
+  ];
+
+  let tasks = loadTasks();
+  let settings = loadSettings();
+  
+  let editingTaskId = null;
+  let renderInterval = null;
+
+  // --- 初期化処理 ---
+  function init() {
+    applyTheme(settings.theme);
+    document.getElementById('chkAutoPause').checked = settings.autoPause;
+    
+    recalculateRunningTasks();
+    renderApp();
+    startRenderLoop();
+    setupEventListeners();
+  }
+
+  // --- データ読み込み / 保存 ---
+  function loadTasks() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      const parsed = data ? JSON.parse(data) : null;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    } catch (e) {
+      console.warn("保存データの読み込みに失敗しました。初期データで開始します。");
+    }
+    return JSON.parse(JSON.stringify(defaultTasks));
+  }
+
+  function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function loadSettings() {
+    const defaultSettings = { theme: 'light', autoPause: true };
+    try {
+      const data = localStorage.getItem(SETTINGS_KEY);
+      return data ? { ...defaultSettings, ...JSON.parse(data) } : defaultSettings;
+    } catch (e) {
+      return defaultSettings;
+    }
+  }
+
+  function saveSettings() {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  // --- 時間計算ロジック ---
+  function recalculateRunningTasks() {
+    const now = Date.now();
+    tasks.forEach(t => {
+      if (t.isRunning && t.lastStart) {
+        t.elapsed += (now - t.lastStart);
+        t.lastStart = now;
+      }
+    });
+    saveTasks();
+  }
+
+  function getTaskCurrentElapsed(task) {
+    if (task.isRunning && task.lastStart) {
+      return task.elapsed + (Date.now() - task.lastStart);
+    }
+    return task.elapsed;
+  }
+
+  // 画面表示用のフォーマット（秒あり HH:MM:SS）
+  function formatMsToTimeStr(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  // コピー用のフォーマット（すべて分単位に変換 例: 90分）
+  function formatDurationTotalMinutes(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    return `${totalMinutes}分`;
+  }
+
+  function escapeHTML(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  // --- レンダリング処理 ---
+  function renderApp() {
+    const container = document.getElementById('taskListContainer');
+    const activeElement = document.activeElement;
+    const activeDatasetId = activeElement ? activeElement.dataset.id : null;
+    const activeClass = activeElement && activeElement.className ? activeElement.className : null;
+
+    let html = '';
+    let totalMs = 0;
+
+    tasks.forEach(task => {
+      const currentElapsed = getTaskCurrentElapsed(task);
+      totalMs += currentElapsed;
+      const isRun = task.isRunning;
+
+      html += `
+        <div class="task-card ${isRun ? 'is-running' : ''}" data-id="${task.id}">
+          <input type="text" 
+                 class="input-task-name" 
+                 value="${escapeHTML(task.name)}" 
+                 data-id="${task.id}" 
+                 placeholder="作業名">
+          
+          <div class="timer-section">
+            ${isRun ? `
+              <div class="running-badge">
+                <span class="pulse-dot"></span> 計測中
+              </div>
+            ` : ''}
+            
+            <div class="time-display" data-action="edit" data-id="${task.id}" title="クリックで時間を直接編集">
+              ${formatMsToTimeStr(currentElapsed)}
+            </div>
+            
+            <button class="btn-start" data-action="start" data-id="${task.id}" ${isRun ? 'disabled' : ''}>
+              ▶ 開始
+            </button>
+            <button class="btn-stop" data-action="stop" data-id="${task.id}" ${!isRun ? 'disabled' : ''}>
+              ■ 停止
+            </button>
+
+            <div class="task-actions">
+              <button class="btn-icon" data-action="edit" data-id="${task.id}" title="時間を編集">✏️</button>
+              <button class="btn-icon" data-action="reset" data-id="${task.id}" title="0にリセット">🔄</button>
+              <button class="btn-icon danger" data-action="delete" data-id="${task.id}" title="作業を削除">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+    
+    // 合計時間と給与の計算・表示
+    document.getElementById('displayTotalTime').innerText = formatMsToTimeStr(totalMs);
+    
+    // ==========================================
+    // 1分単位ベースで計算 (1300円 ÷ 60分 = 約21.666円/分)
+    // ==========================================
+    const totalMinutes = Math.floor(totalMs / (1000 * 60));
+    const currentWage = Math.floor(totalMinutes * (HOURLY_WAGE / 60));
+    document.getElementById('displayTotalWage').innerText = '¥' + currentWage.toLocaleString();
+
+    if (activeDatasetId && activeClass && typeof activeClass === 'string') {
+      try {
+        const className = activeClass.split(' ')[0];
+        if (className) {
+          const el = container.querySelector(`.${className}[data-id="${activeDatasetId}"]`);
+          if (el && typeof el.focus === 'function') {
+            const val = el.value;
+            el.value = '';
+            el.focus();
+            el.value = val;
+          }
+        }
+      } catch (e) {
+      }
+    }
+  }
+
+  function startRenderLoop() {
+    if (renderInterval) clearInterval(renderInterval);
+    renderInterval = setInterval(() => {
+      if (tasks.some(t => t.isRunning)) {
+        renderApp();
+      }
+    }, 1000);
+  }
+
+  // --- アクション処理 ---
+  function startTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    if (settings.autoPause) {
+      const now = Date.now();
+      tasks.forEach(t => {
+        if (t.id !== id && t.isRunning) {
+          t.elapsed += (now - t.lastStart);
+          t.isRunning = false;
+          t.lastStart = null;
+        }
+      });
+    }
+
+    if (!task.isRunning) {
+      task.isRunning = true;
+      task.lastStart = Date.now();
+    }
+    
+    saveTasks();
+    renderApp();
+  }
+
+  function stopTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task && task.isRunning) {
+      task.elapsed += (Date.now() - task.lastStart);
+      task.isRunning = false;
+      task.lastStart = null;
+      saveTasks();
+      renderApp();
+    }
+  }
+
+  function resetTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    
+    if (confirm(`「${task.name}」の作業時間を 00:00:00 にリセットしますか？`)) {
+      task.elapsed = 0;
+      if (task.isRunning) {
+        task.lastStart = Date.now();
+      }
+      saveTasks();
+      renderApp();
+    }
+  }
+
+  function deleteTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    if (confirm(`「${task.name}」を完全に削除してもよろしいですか？`)) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderApp();
+    }
+  }
+
+  function addNewTask() {
+    tasks.push({
+      id: generateId(),
+      name: `新規作業`,
+      elapsed: 0,
+      isRunning: false,
+      lastStart: null
+    });
+    saveTasks();
+    renderApp();
+  }
+
+  function resetAllTasks() {
+    if (confirm('すべての作業時間を「0分」にリセットしますか？\n（※作業項目自体は削除されません）')) {
+      tasks.forEach(task => {
+        task.elapsed = 0;
+        if (task.isRunning) {
+          task.lastStart = Date.now();
+        }
+      });
+      saveTasks();
+      renderApp();
+      showToast('すべてのタイマーをリセットしました');
+    }
+  }
+
+  // --- イベントリスナー設定 ---
+  function setupEventListeners() {
+    
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+      applyTheme(settings.theme);
+      saveSettings();
+    });
+
+    document.getElementById('chkAutoPause').addEventListener('change', (e) => {
+      settings.autoPause = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById('btnAddTask').addEventListener('click', addNewTask);
+    document.getElementById('btnResetAll').addEventListener('click', resetAllTasks);
+    document.getElementById('btnCopyResult').addEventListener('click', copyToClipboard);
+
+    const container = document.getElementById('taskListContainer');
+    
+    container.addEventListener('input', (e) => {
+      const target = e.target;
+      const id = Number(target.dataset.id);
+      if (!id) return;
+      
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (target.classList.contains('input-task-name')) {
+        task.name = target.value;
+        saveTasks();
+      }
+    });
+
+    container.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+
+      const action = actionEl.dataset.action;
+      const id = Number(actionEl.dataset.id);
+
+      if (action === 'start') startTask(id);
+      if (action === 'stop') stopTask(id);
+      if (action === 'reset') resetTask(id);
+      if (action === 'delete') deleteTask(id);
+      if (action === 'edit') openEditModal(id);
+    });
+
+    document.getElementById('btnCancelEdit').addEventListener('click', closeEditModal);
+    document.getElementById('btnSaveEdit').addEventListener('click', saveEditedTime);
+    
+    document.getElementById('editTimeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editTimeModal') closeEditModal();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      recalculateRunningTasks();
+    });
+    
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        renderApp();
+      }
+    });
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeBtn').innerText = theme === 'light' ? '🌙' : '☀️';
+  }
+
+  // --- モーダル（時間編集） ---
+  function openEditModal(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    editingTaskId = id;
+    const currentMs = getTaskCurrentElapsed(task);
+    const totalSec = Math.floor(currentMs / 1000);
+    
+    document.getElementById('inp-hours').value = Math.floor(totalSec / 3600);
+    document.getElementById('inp-minutes').value = Math.floor((totalSec % 3600) / 60);
+    document.getElementById('inp-seconds').value = totalSec % 60;
+    
+    document.getElementById('editTimeModal').classList.add('show');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editTimeModal').classList.remove('show');
+    editingTaskId = null;
+  }
+
+  function saveEditedTime() {
+    if (!editingTaskId) return;
+    const task = tasks.find(t => t.id === editingTaskId);
+    if (!task) return;
+
+    const h = parseInt(document.getElementById('inp-hours').value) || 0;
+    const m = parseInt(document.getElementById('inp-minutes').value) || 0;
+    const s = parseInt(document.getElementById('inp-seconds').value) || 0;
+    
+    const safeH = Math.max(0, h);
+    const safeM = Math.max(0, Math.min(59, m));
+    const safeS = Math.max(0, Math.min(59, s));
+    
+    const newMs = (safeH * 3600 + safeM * 60 + safeS) * 1000;
+    
+    task.elapsed = newMs;
+    if (task.isRunning) {
+      task.lastStart = Date.now();
+    }
+    
+    saveTasks();
+    renderApp();
+    closeEditModal();
+  }
+
+  // --- 結果コピー（LINE送信用・給与なし） ---
+  function copyToClipboard() {
+    recalculateRunningTasks();
+
+    let totalMs = 0;
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+    const lines = [];
+    lines.push(`【 ${dateStr} 作業分】`);
+    lines.push(`============================`);
+
+    tasks.forEach(task => {
+      const ms = task.elapsed;
+      totalMs += ms;
+      
+      const totalSeconds = Math.floor(ms / 1000);
+      const totalMinutes = Math.floor(totalSeconds / 60);
+      
+      if (totalMinutes > 0) {
+        const taskName = task.name.trim() || '名称未設定';
+        lines.push(`■ ${taskName} : ${totalMinutes}分`);
+      }
+    });
+
+    lines.push(`============================`);
+    lines.push(`【合計作業時間】 ${formatDurationTotalMinutes(totalMs)}`);
+
+    navigator.clipboard.writeText(lines.join('\n'))
+      .then(() => showToast('コピーしました！'))
+      .catch(err => {
+        console.error('コピーに失敗しました', err);
+        showToast('コピーに失敗しました。');
+      });
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastNotification');
+    document.getElementById('toastMessage').innerText = message;
+    toast.classList.add('show');
+    
+    if(window.toastTimeout) clearTimeout(window.toastTimeout);
+    window.toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  // --- 起動 ---
+  init();
+
+</script>
+</body>
+</html>
